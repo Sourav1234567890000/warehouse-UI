@@ -10,6 +10,8 @@ React + TypeScript frontend for the Warehouse Management System assessment.
 - Material UI
 - React Router
 - Axios
+- Recharts
+- Playwright
 
 ## Prerequisites
 
@@ -18,18 +20,42 @@ React + TypeScript frontend for the Warehouse Management System assessment.
 
 ## Local Setup
 
-npm install
-npm run dev
+Install dependencies:
 
-Project Structure
-src/components/ — Reusable UI components
-src/context/ — Application context
-src/layouts/ — Application layouts
-src/pages/ — Application pages
-src/routes/ — Route configuration
-src/services/ — API communication
-src/hooks/ — Custom hooks, if implemented
-src/types/ — TypeScript types, if implemented
+```bash
+npm install
+```
+
+Create a local `.env` file:
+
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8000
+EVAL_ADMIN_PASSWORD=your_demo_admin_password
+```
+
+The `EVAL_ADMIN_PASSWORD` variable is used by the Playwright admin login test. Keep `.env` out of version control.
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+## Project Structure
+
+```text
+src/
+├── components/    Reusable UI components
+├── context/       Application context
+├── layouts/       Application layouts
+├── pages/         Application pages
+├── routes/        Route configuration
+└── services/      API communication
+
+tests/             Playwright end-to-end tests
+playwright.config.ts
+tsconfig.playwright.json
+```
 
 ## Implementation Status
 
@@ -42,7 +68,7 @@ src/types/ — TypeScript types, if implemented
 - [x] Shuttle status
 - [x] Auditor dashboard
 - [x] Admin user management
-- [ ] Playwright tests
+- [x] Playwright admin login test
 
 ## Authentication
 
@@ -65,19 +91,38 @@ src/types/ — TypeScript types, if implemented
 
 Backend permissions independently enforce authorization. Frontend route restrictions control navigation and user experience.
 
-### Testing Status
+## Testing Status
 
-#### Build
+### Automated Testing — Playwright
+
+- [x] Playwright configuration.
+- [x] Admin login and dashboard access test.
+- [x] Test executed successfully using `npx playwright test`.
+- [x] Latest verified result: 1 passed, 0 failed.
+
+To run the tests:
+
+```bash
+npx playwright install chromium
+npx playwright test
+```
+
+The admin login test uses `EVAL_ADMIN_PASSWORD` from the local `.env` file.
+
+### Production Build
+
 - [x] Production build: Passed.
 
-#### Authentication
+### Authentication
+
 - [x] Admin login: Passed.
 - [x] Auditor login: Passed.
 - [x] Technician login: Passed.
 - [x] Logout: Passed.
 - [x] Unauthenticated route access: Passed (redirected to login).
 
-#### Role-Based Access
+### Role-Based Access
+
 - [x] Admin sidebar navigation: Passed (all seven options visible).
 - [x] Auditor sidebar navigation: Passed (four permitted options visible).
 - [x] Technician sidebar navigation: Passed (five permitted options visible).
@@ -86,16 +131,14 @@ Backend permissions independently enforce authorization. Frontend route restrict
 - [x] Technician access to Auditor Dashboard: Passed (redirected to Home).
 - [x] Admin access to User Management: Passed.
 
-#### User Management
+### User Management
+
 - [x] User list retrieval: Passed.
 - [x] User creation: Passed.
 - [x] User editing: Passed.
 - [x] Password reset: Passed (verified through login with the new password).
 - [x] User deactivation: Passed.
 - [x] Inactive user login rejection: Passed.
-
-#### Pending
-- [] Automated Playwright tests.
 
 ## Warehouse Map
 
@@ -117,6 +160,7 @@ Backend permissions independently enforce authorization. Frontend route restrict
 ### Testing Status
 
 #### Warehouse Map
+
 - [x] All 25 warehouse locations load correctly.
 - [x] Warehouse grid displays 5 rows and 5 columns.
 - [x] A1 is identified as the transfer point.
@@ -128,6 +172,7 @@ Backend permissions independently enforce authorization. Frontend route restrict
 - [x] Close button hides pallet details.
 
 #### Pallet Loading
+
 - [x] Admin can load a pallet.
 - [x] Pallet number and barcode are saved.
 - [x] Item name and product type are saved.
@@ -141,13 +186,14 @@ Backend permissions independently enforce authorization. Frontend route restrict
 - [x] Warehouse map refreshes after pallet operations.
 
 #### Pallet Unloading
+
 - [x] Technician can unload a pallet.
 - [x] Unloaded location becomes available again.
 - [x] Warehouse map displays the unloaded location in green.
-- [x] Unloaded location becomes available again.
-- [x] Warehouse map refreshes after unloading pallet operations.
+- [x] Warehouse map refreshes after unloading operations.
 
 #### Technician Account Testing
+
 - [x] Newly created Technician can log in.
 - [x] Technician sees only permitted sidebar options.
 - [x] Newly created Technician can load pallets.
@@ -156,12 +202,14 @@ Backend permissions independently enforce authorization. Frontend route restrict
 - [x] Direct access to User Management is blocked.
 
 #### Shuttle Status
+
 - [x] Shuttle number displays correctly.
 - [x] Shuttle status displays correctly.
 - [x] Battery percentage displays correctly.
 - [x] Refresh button retrieves updated shuttle information.
 
 #### Auditor Dashboard
+
 - [x] Total storage capacity displays correctly (24).
 - [x] Occupied location count displays correctly.
 - [x] Free location count displays correctly.
@@ -171,6 +219,7 @@ Backend permissions independently enforce authorization. Frontend route restrict
 - [x] Direct access to Unload Pallet is blocked.
 
 #### Responsive Layout
+
 - [x] Login page fits mobile viewport.
 - [x] Warehouse grid adapts to mobile screen width.
 - [x] All 25 warehouse locations remain visible without horizontal scrolling.
@@ -179,7 +228,10 @@ Backend permissions independently enforce authorization. Frontend route restrict
 - [x] Navigation labels remain aligned and readable.
 - [x] No horizontal scrolling on Home dashboard.
 
-- [x] Cross-session updates within 5 seconds.
-#### Pending
+#### Cross-Session Updates
+
+- [x] Warehouse updates are reflected across sessions within 5 seconds.
+
+## Pending Enhancements
+
 - [ ] Multiple pallet loading.
-- [ ] Automated Playwright tests.
