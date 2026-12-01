@@ -235,3 +235,14 @@ The admin login test uses `EVAL_ADMIN_PASSWORD` from the local `.env` file.
 ## Pending Enhancements
 
 - [ ] Multiple pallet loading.
+
+## Assumptions
+- Load represents palletization at A1 and an immediate shuttle transfer to the destination.
+- Unload represents an immediate return to A1; the pallet then leaves stock.
+- Shuttle status and battery are stored values; load and unload do not change them.
+
+## Known limitations
+- Unload identifies the location only, so a stale screen could unload a newer pallet.
+- An unloaded pallet's number and barcode cannot be reused.
+- A day with no operations may have no history row.
+- SQLite ignores row locks; Postgres enforces them.
