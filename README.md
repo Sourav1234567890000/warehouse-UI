@@ -246,6 +246,7 @@ The admin login test uses `EVAL_ADMIN_PASSWORD` from the local `.env` file.
 - An unloaded pallet's number and barcode cannot be reused.
 - A day with no operations may have no history row.
 - SQLite ignores row locks; Postgres enforces them.
+- Shuttle movement is simulated logically. A separate step-by-step or animated transfer between A1 and the destination is not implemented.
 
 ## Project Documentation
 
