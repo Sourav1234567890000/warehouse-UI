@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   Box, Button, Paper, Table, TableBody, TableCell, TableHead, TableRow, TextField,
   MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Alert, Typography,
+  CircularProgress,
 } from "@mui/material";
 import { getUsers, createUser, updateUser, resetUserPassword, deactivateUser } from "../services/userService";
 import type { ManagedUser, CreateUserData } from "../services/userService";
@@ -33,6 +34,12 @@ function UserManagement() {
   const [editData, setEditData] = useState({ username: "", email: "", role: "TECHNICIAN" as Role });
   const [newPassword, setNewPassword] = useState("");
 
+
+  const [creating, setCreating] = useState(false);
+  const [updating, setUpdating] = useState(false);
+  const [resetting, setResetting] = useState(false);
+  const [deactivatingUserId, setDeactivatingUserId] = useState<number | null>(null);
+
   const fetchUsers = async () => {
     try {
       setUsers(await getUsers());
@@ -61,31 +68,77 @@ function UserManagement() {
   };
 
   const handleCreate = async () => {
-    const ok = await runAction(() => createUser(formData), "User created successfully.", "Unable to create user. Check the entered details.");
-    if (ok) {
-      setOpenCreate(false);
-      setFormData(EMPTY_USER);
+    if (creating) return;
+    setCreating(true);
+
+    try {
+      const ok = await runAction(
+        () => createUser(formData),
+        "User created successfully.",
+        "Unable to create user. Check the entered details."
+      );
+
+      if (ok) {
+        setOpenCreate(false);
+        setFormData(EMPTY_USER);
+      }
+    } finally {
+      setCreating(false);
     }
   };
 
   const handleEdit = async () => {
-    if (!selectedUser) return;
-    const ok = await runAction(() => updateUser(selectedUser.id, editData), "User updated successfully.", "Unable to update user.");
-    if (ok) setOpenEdit(false);
+    if (!selectedUser || updating) return;
+    setUpdating(true);
+
+    try {
+      const ok = await runAction(
+        () => updateUser(selectedUser.id, editData),
+        "User updated successfully.",
+        "Unable to update user."
+      );
+
+      if (ok) setOpenEdit(false);
+    } finally {
+      setUpdating(false);
+    }
   };
 
   const handlePasswordReset = async () => {
-    if (!selectedUser) return;
-    const ok = await runAction(() => resetUserPassword(selectedUser.id, newPassword), "Password reset successfully.", "Unable to reset password.");
-    if (ok) {
-      setOpenPassword(false);
-      setNewPassword("");
+    if (!selectedUser || resetting) return;
+    setResetting(true);
+
+    try {
+      const ok = await runAction(
+        () => resetUserPassword(selectedUser.id, newPassword),
+        "Password reset successfully.",
+        "Unable to reset password."
+      );
+
+      if (ok) {
+        setOpenPassword(false);
+        setNewPassword("");
+      }
+    } finally {
+      setResetting(false);
     }
   };
 
   const handleDeactivate = async (userId: number) => {
+    if (deactivatingUserId !== null) return;
     if (!window.confirm("Are you sure you want to deactivate this user?")) return;
-    await runAction(() => deactivateUser(userId), "User deactivated successfully.", "Unable to deactivate user.");
+
+    setDeactivatingUserId(userId);
+
+    try {
+      await runAction(
+        () => deactivateUser(userId),
+        "User deactivated successfully.",
+        "Unable to deactivate user."
+      );
+    } finally {
+      setDeactivatingUserId(null);
+    }
   };
 
   // Errors must also show inside an open dialog, or they stay hidden behind it
@@ -138,8 +191,14 @@ function UserManagement() {
                       <Button onClick={() => { setError(""); setSelectedUser(user); setNewPassword(""); setOpenPassword(true); }}>
                         Reset Password
                       </Button>
-                      <Button color="error" onClick={() => handleDeactivate(user.id)}>
-                        Deactivate
+                      <Button
+                        color="error"
+                        onClick={() => handleDeactivate(user.id)}
+                        disabled={deactivatingUserId !== null}
+                      >
+                        {deactivatingUserId === user.id
+                          ? <><CircularProgress size={16} sx={{ mr: 1 }} /> Deactivating...</>
+                          : "Deactivate"}
                       </Button>
                     </>
                   )}
@@ -169,7 +228,9 @@ function UserManagement() {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setOpenCreate(false)}>Cancel</Button>
-          <Button onClick={handleCreate} variant="contained">Create</Button>
+          <Button onClick={handleCreate} variant="contained" disabled={creating}>
+            {creating ? <><CircularProgress size={18} sx={{ mr: 1 }} /> Creating...</> : "Create"}
+          </Button>
         </DialogActions>
       </Dialog>
 
@@ -190,7 +251,9 @@ function UserManagement() {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setOpenEdit(false)}>Cancel</Button>
-          <Button onClick={handleEdit} variant="contained">Save</Button>
+          <Button onClick={handleEdit} variant="contained" disabled={updating}>
+            {updating ? <><CircularProgress size={18} sx={{ mr: 1 }} /> Updating...</> : "Save"}
+          </Button>
         </DialogActions>
       </Dialog>
 
@@ -204,8 +267,9 @@ function UserManagement() {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setOpenPassword(false)}>Cancel</Button>
-          <Button onClick={handlePasswordReset} variant="contained">Reset Password</Button>
-        </DialogActions>
+          <Button onClick={handlePasswordReset} variant="contained" disabled={resetting}>
+            {resetting ? <><CircularProgress size={18} sx={{ mr: 1 }} /> Resetting...</> : "Reset Password"}
+          </Button>        </DialogActions>
       </Dialog>
     </Box>
   );
